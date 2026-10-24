@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Smart Attendance Dashboard</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        body {
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: #f4f7fb;
+
+            color: #1f2937;
+        }
+
+
+        /* ================================================
+           SIDEBAR
+        ================================================= */
+
+        .sidebar {
+
+            position: fixed;
+
+            left: 0;
+            top: 0;
+
+            width: 240px;
+            height: 100vh;
+
+            background: #111827;
+
+            color: white;
+
+            padding: 25px 18px;
+        }
+
+
+        .logo {
+
+            font-size: 21px;
+
+            font-weight: bold;
+
+            margin-bottom: 8px;
+        }
+
+
+        .logo-subtitle {
+
+            font-size: 12px;
+
+            color: #9ca3af;
+
+            margin-bottom: 35px;
+        }
+
+
+        .nav-item {
+
+            display: block;
+
+            padding: 13px 15px;
+
+            margin-bottom: 8px;
+
+            border-radius: 8px;
+
+            color: #d1d5db;
+
+            text-decoration: none;
+
+            transition: 0.2s;
+        }
+
+
+        .nav-item:hover,
+        .nav-item.active {
+
+            background: #2563eb;
+
+            color: white;
+        }
+
+
+        /* ================================================
+           MAIN
+        ================================================= */
+
+        .main {
+
+            margin-left: 240px;
+
+            padding: 30px;
+        }
+
+
+        .header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 30px;
+        }
+
+
+        .header h1 {
+
+            font-size: 28px;
+        }
+
+
+        .header p {
+
+            color: #6b7280;
+
+            margin-top: 5px;
+        }
+
+
+        .refresh-button {
+
+            border: none;
+
+            background: #2563eb;
+
+            color: white;
+
+            padding: 11px 18px;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+        }
+
+
+        .refresh-button:hover {
+
+            background: #1d4ed8;
+        }
+
+
+        /* ================================================
+           STAT CARDS
+        ================================================= */
+
+        .cards {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 20px;
+
+            margin-bottom: 30px;
+        }
+
+
+        .card {
+
+            background: white;
+
+            border-radius: 12px;
+
+            padding: 22px;
+
+            box-shadow:
+                0 3px 12px
+                rgba(0, 0, 0, 0.06);
+        }
+
+
+        .card-title {
+
+            color: #6b7280;
+
+            font-size: 14px;
+
+            margin-bottom: 12px;
+        }
+
+
+        .card-value {
+
+            font-size: 32px;
+
+            font-weight: bold;
+        }
+
+
+        .card-info {
+
+            font-size: 12px;
+
+            color: #9ca3af;
+
+            margin-top: 8px;
+        }
+
+
+        .present-card {
+
+            border-left: 5px solid #16a34a;
+        }
+
+
+        .absent-card {
+
+            border-left: 5px solid #dc2626;
+        }
+
+
+        .student-card {
+
+            border-left: 5px solid #2563eb;
+        }
+
+
+        .session-card {
+
+            border-left: 5px solid #7c3aed;
+        }
+
+
+        /* ================================================
+           CONTENT GRID
+        ================================================= */
+
+        .content-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                2fr 1fr;
+
+            gap: 20px;
+        }
+
+
+        .panel {
+
+            background: white;
+
+            border-radius: 12px;
+
+            padding: 22px;
+
+            box-shadow:
+                0 3px 12px
+                rgba(0, 0, 0, 0.06);
+
+            margin-bottom: 20px;
+        }
+
+
+        .panel-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 20px;
+        }
+
+
+        .panel-header h2 {
+
+            font-size: 19px;
+        }
+
+
+        .session-badge {
+
+            background: #eff6ff;
+
+            color: #2563eb;
+
+            padding: 6px 10px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+        }
+
+
+        /* ================================================
+           TABLE
+        ================================================= */
+
+        .table-container {
+
+            overflow-x: auto;
+        }
+
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+
+            font-size: 14px;
+        }
+
+
+        th {
+
+            text-align: left;
+
+            padding: 12px;
+
+            background: #f9fafb;
+
+            color: #6b7280;
+
+            font-size: 12px;
+
+            text-transform: uppercase;
+        }
+
+
+        td {
+
+            padding: 13px 12px;
+
+            border-top: 1px solid #f1f5f9;
+        }
+
+
+        tr:hover {
+
+            background: #f9fafb;
+        }
+
+
+        .status {
+
+            display: inline-block;
+
+            padding: 5px 10px;
+
+            border-radius: 20px;
+
+            font-size: 11px;
+
+            font-weight: bold;
+        }
+
+
+        .status-present {
+
+            background: #dcfce7;
+
+            color: #15803d;
+        }
+
+
+        .status-absent {
+
+            background: #fee2e2;
+
+            color: #b91c1c;
+        }
+
+
+        .confidence {
+
+            font-weight: bold;
+        }
+
+
+        .high-confidence {
+
+            color: #15803d;
+        }
+
+
+        .medium-confidence {
+
+            color: #d97706;
+        }
+
+
+        .low-confidence {
+
+            color: #dc2626;
+        }
+
+
+        /* ================================================
+           SYSTEM INFORMATION
+        ================================================= */
+
+        .system-item {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            padding: 13px 0;
+
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+
+        .system-item:last-child {
+
+            border-bottom: none;
+        }
+
+
+        .system-label {
+
+            color: #6b7280;
+
+            font-size: 14px;
+        }
+
+
+        .system-value {
+
+            font-weight: bold;
+
+            font-size: 13px;
+        }
+
+
+        .active {
+
+            color: #16a34a;
+        }
+
+
+        /* ================================================
+           SESSION LIST
+        ================================================= */
+
+        .session {
+
+            padding: 14px 0;
+
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+
+        .session:last-child {
+
+            border-bottom: none;
+        }
+
+
+        .session-top {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            margin-bottom: 7px;
+        }
+
+
+        .session-id {
+
+            font-weight: bold;
+        }
+
+
+        .session-date {
+
+            color: #6b7280;
+
+            font-size: 12px;
+        }
+
+
+        .session-stats {
+
+            font-size: 12px;
+
+            color: #6b7280;
+        }
+
+
+        .session-present {
+
+            color: #15803d;
+
+            font-weight: bold;
+        }
+
+
+        .session-absent {
+
+            color: #b91c1c;
+
+            font-weight: bold;
+        }
+
+
+        /* ================================================
+           EMPTY STATE
+        ================================================= */
+
+        .empty {
+
+            text-align: center;
+
+            padding: 40px 20px;
+
+            color: #9ca3af;
+        }
+
+
+        /* ================================================
+           FOOTER
+        ================================================= */
+
+        .footer {
+
+            text-align: center;
+
+            color: #9ca3af;
+
+            font-size: 12px;
+
+            padding: 25px;
+        }
+
+
+        /* ================================================
+           RESPONSIVE
+        ================================================= */
+
+        @media (max-width: 1000px) {
+
+            .cards {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+
+            .content-grid {
+
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+
+                position: relative;
+
+                width: 100%;
+
+                height: auto;
+            }
+
+
+            .main {
+
+                margin-left: 0;
+
+                padding: 20px;
+            }
+
+
+            .cards {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .header {
+
+                align-items: flex-start;
+
+                gap: 15px;
+
+                flex-direction: column;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     SIDEBAR
+====================================================== -->
+
+<div class="sidebar">
+
+    <div class="logo">
+        Smart Attendance
+    </div>
+
+    <div class="logo-subtitle">
+        AI Attendance Management
+    </div>
+
+
+    <a
+        href="/"
+        class="nav-item active"
+    >
+        Dashboard
+    </a>
+
+
+    <a
+        href="/api/students"
+        class="nav-item"
+        target="_blank"
+    >
+        Students
+    </a>
+
+
+    <a
+        href="/api/attendance"
+        class="nav-item"
+        target="_blank"
+    >
+        Attendance API
+    </a>
+
+
+    <a
+        href="/api/sessions"
+        class="nav-item"
+        target="_blank"
+    >
+        Sessions API
+    </a>
+
+
+    <a
+        href="/health"
+        class="nav-item"
+        target="_blank"
+    >
+        System Health
+    </a>
+
+</div>
+
+
+<!-- =====================================================
+     MAIN CONTENT
+====================================================== -->
+
+<div class="main">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div>
+
+            <h1>
+                Attendance Dashboard
+            </h1>
+
+            <p>
+                AI Face Recognition +
+                Anti-Spoofing +
+                Liveness Detection
+            </p>
+
+        </div>
+
+
+        <button
+            class="refresh-button"
+            onclick="location.reload()"
+        >
+            ↻ Refresh
+        </button>
+
+    </div>
+
+
+    <!-- =================================================
+         STATISTICS
+    ================================================== -->
+
+    <div class="cards">
+
+
+        <div class="card student-card">
+
+            <div class="card-title">
+                Total Students
+            </div>
+
+            <div class="card-value">
+                {{ total_students }}
+            </div>
+
+            <div class="card-info">
+                Registered students
+            </div>
+
+        </div>
+
+
+        <div class="card present-card">
+
+            <div class="card-title">
+                Present
+            </div>
+
+            <div class="card-value">
+                {{ present_today }}
+            </div>
+
+            <div class="card-info">
+
+                {% if latest_session_id %}
+                    Latest Session #{{ latest_session_id }}
+                {% else %}
+                    No session
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <div class="card absent-card">
+
+            <div class="card-title">
+                Absent
+            </div>
+
+            <div class="card-value">
+                {{ absent_today }}
+            </div>
+
+            <div class="card-info">
+
+                {% if latest_session_id %}
+                    Latest Session #{{ latest_session_id }}
+                {% else %}
+                    No session
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <div class="card session-card">
+
+            <div class="card-title">
+                Total Sessions
+            </div>
+
+            <div class="card-value">
+                {{ total_sessions }}
+            </div>
+
+            <div class="card-info">
+                Attendance sessions
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================================
+         CONTENT
+    ================================================== -->
+
+    <div class="content-grid">
+
+
+        <!-- =============================================
+             ATTENDANCE TABLE
+        ============================================== -->
+
+        <div class="panel">
+
+            <div class="panel-header">
+
+                <h2>
+                    Latest Session Attendance
+                </h2>
+
+
+                {% if latest_session_id %}
+
+                <span class="session-badge">
+
+                    Session #{{ latest_session_id }}
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if latest_session_id %}
+
+            <div style="
+                margin-bottom: 18px;
+                color: #6b7280;
+                font-size: 13px;
+            ">
+
+                Date:
+                <strong>
+                    {{ latest_session_date }}
+                </strong>
+
+                &nbsp;&nbsp;
+
+                Started:
+                <strong>
+                    {{ latest_session_time }}
+                </strong>
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="table-container">
+
+                {% if attendance_records %}
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Student
+                            </th>
+
+                            <th>
+                                Date
+                            </th>
+
+                            <th>
+                                Time
+                            </th>
+
+                            <th>
+                                Status
+                            </th>
+
+                            <th>
+                                Face
+                            </th>
+
+                            <th>
+                                Anti-Spoof
+                            </th>
+
+                            <th>
+                                Session
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                    {% for record in attendance_records %}
+
+                        <tr>
+
+                            <td>
+
+                                <strong>
+                                    {{ record["name"] }}
+                                </strong>
+
+                            </td>
+
+
+                            <td>
+                                {{ record["date"] }}
+                            </td>
+
+
+                            <td>
+                                {{ record["time"] }}
+                            </td>
+
+
+                            <td>
+
+                                {% if record["status"] == "Present" %}
+
+                                    <span
+                                        class="status status-present"
+                                    >
+                                        PRESENT
+                                    </span>
+
+                                {% else %}
+
+                                    <span
+                                        class="status status-absent"
+                                    >
+                                        ABSENT
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if record["confidence"] is not none %}
+
+                                    {% set face = record["confidence"]|float %}
+
+                                    <span
+                                        class="confidence
+                                        {% if face >= 70 %}
+                                            high-confidence
+                                        {% elif face >= 50 %}
+                                            medium-confidence
+                                        {% else %}
+                                            low-confidence
+                                        {% endif %}"
+                                    >
+
+                                        {{ "%.2f"|format(face) }}%
+
+                                    </span>
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+
+                                {% if record["anti_spoof_confidence"] is not none %}
+
+                                    {% set spoof =
+                                        record["anti_spoof_confidence"]|float
+                                    %}
+
+                                    <span
+                                        class="confidence
+                                        {% if spoof >= 80 %}
+                                            high-confidence
+                                        {% elif spoof >= 50 %}
+                                            medium-confidence
+                                        {% else %}
+                                            low-confidence
+                                        {% endif %}"
+                                    >
+
+                                        {{ "%.2f"|format(spoof) }}%
+
+                                    </span>
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+                                #{{ record["session_id"] }}
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+
+                {% else %}
+
+                    <div class="empty">
+
+                        No attendance records found
+                        for the latest session.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- =============================================
+             RIGHT COLUMN
+        ============================================== -->
+
+        <div>
+
+
+            <!-- SYSTEM INFORMATION -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <h2>
+                        System Information
+                    </h2>
+
+                </div>
+
+
+                <div class="system-item">
+
+                    <span class="system-label">
+                        Face Recognition
+                    </span>
+
+                    <span class="system-value active">
+                        ● Active
+                    </span>
+
+                </div>
+
+
+                <div class="system-item">
+
+                    <span class="system-label">
+                        Anti-Spoofing
+                    </span>
+
+                    <span class="system-value">
+                        MiniFASNetV2
+                    </span>
+
+                </div>
+
+
+                <div class="system-item">
+
+                    <span class="system-label">
+                        Liveness
+                    </span>
+
+                    <span class="system-value">
+                        Head Movement
+                    </span>
+
+                </div>
+
+
+                <div class="system-item">
+
+                    <span class="system-label">
+                        Database
+                    </span>
+
+                    <span class="system-value">
+                        SQLite
+                    </span>
+
+                </div>
+
+
+                <div class="system-item">
+
+                    <span class="system-label">
+                        Web Framework
+                    </span>
+
+                    <span class="system-value">
+                        Flask
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT SESSIONS -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <h2>
+                        Recent Sessions
+                    </h2>
+
+                </div>
+
+
+                {% if recent_sessions %}
+
+                    {% for session in recent_sessions %}
+
+                    <div class="session">
+
+                        <div class="session-top">
+
+                            <span class="session-id">
+
+                                Session #{{ session["id"] }}
+
+                            </span>
+
+
+                            <span class="session-date">
+
+                                {{ session["date"] }}
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="session-stats">
+
+                            Started:
+                            {{ session["start_time"] }}
+
+                            <br>
+
+                            <span class="session-present">
+
+                                Present:
+                                {{ session["present_count"] or 0 }}
+
+                            </span>
+
+                            &nbsp; | &nbsp;
+
+                            <span class="session-absent">
+
+                                Absent:
+                                {{ session["absent_count"] or 0 }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty">
+
+                        No sessions found.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        Smart Attendance System
+
+        •
+
+        Face Recognition
+
+        •
+
+        MiniFASNetV2 Anti-Spoofing
+
+        •
+
+        Head Movement Liveness
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>

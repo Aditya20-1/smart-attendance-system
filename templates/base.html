@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}
+        Smart Attendance System
+        {% endblock %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">AI</div>
+
+                <div>
+                    <h2>Smart Attendance</h2>
+                    <span>AI Powered System</span>
+                </div>
+            </div>
+
+
+            <nav class="navigation">
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="nav-item">
+                    <span>📊</span>
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('students') }}"
+                   class="nav-item">
+                    <span>👨‍🎓</span>
+                    Students
+                </a>
+
+                <a href="{{ url_for('attendance') }}"
+                   class="nav-item">
+                    <span>📝</span>
+                    Attendance
+                </a>
+
+                <a href="{{ url_for('sessions') }}"
+                   class="nav-item">
+                    <span>📅</span>
+                    Sessions
+                </a>
+
+            </nav>
+
+
+            <div class="sidebar-bottom">
+
+                <div class="system-status">
+                    <span class="status-dot"></span>
+
+                    <div>
+                        <strong>System Online</strong>
+                        <small>AI Recognition Ready</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOP BAR -->
+
+            <header class="topbar">
+
+                <div>
+                    <h1>
+                        {% block page_title %}
+                        Dashboard
+                        {% endblock %}
+                    </h1>
+
+                    <p>
+                        Smart Attendance Management System
+                    </p>
+                </div>
+
+
+                <a
+                    href="{{ url_for('start_attendance') }}"
+                    class="start-button"
+                >
+                    ▶ Start Attendance
+                </a>
+
+            </header>
+
+
+            <!-- PAGE CONTENT -->
+
+            <section class="content">
+
+                {% block content %}
+                {% endblock %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
